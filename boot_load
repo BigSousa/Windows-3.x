@@ -1,0 +1,105 @@
+
+-- Microsoft Windows 3.1
+-- CC:Tweaked Boot Loader
+-- Version 3.1
+
+local native = term.current()
+local monitor = peripheral.find("monitor")
+
+local screen = native
+
+if monitor then
+    pcall(function()
+        monitor.setTextScale(0.5)
+    end)
+    screen = monitor
+end
+
+term.redirect(screen)
+
+local w, h = term.getSize()
+
+local function clear()
+    term.setBackgroundColor(colors.black)
+    term.setTextColor(colors.white)
+    term.clear()
+    term.setCursorPos(1, 1)
+end
+
+local function center(y, message, color)
+    local x = math.floor((w - #message) / 2) + 1
+    x = math.max(1, x)
+    screen.setCursorPos(x, y)
+    screen.setTextColor(color or colors.white)
+    screen.write(message:sub(1, w))
+end
+
+local function flag(y)
+    local x = math.floor(w / 2) - 4
+
+    local panes = {
+        {colors.red, colors.yellow},
+        {colors.blue, colors.lime}
+    }
+
+    for row = 1, 4 do
+        screen.setCursorPos(x, y + row - 1)
+
+        for col = 1, 2 do
+            screen.setBackgroundColor(panes[col][math.floor((row - 1) / 2) + 1])
+            screen.write("    ")
+        end
+    end
+
+    screen.setBackgroundColor(colors.black)
+end
+
+local function bootMessage(message)
+    center(h - 3, message, colors.lightGray)
+end
+
+clear()
+
+-- Initial startup
+center(math.floor(h / 2) - 5, "Microsoft", colors.lightGray)
+center(math.floor(h / 2) - 3, "Starting MS-DOS...", colors.white)
+sleep(1)
+
+clear()
+
+-- Windows logo
+local logoY = math.floor(h / 2) - 7
+
+flag(logoY)
+
+center(logoY + 5, "Microsoft Windows", colors.white)
+center(logoY + 6, "Version 3.1", colors.lightGray)
+
+sleep(1)
+
+bootMessage("Loading Windows...")
+sleep(1)
+
+bootMessage("Initializing system resources...")
+sleep(1)
+
+bootMessage("Starting Program Manager...")
+sleep(1)
+
+-- Finished boot screen
+clear()
+
+flag(math.floor(h / 2) - 6)
+center(math.floor(h / 2), "Microsoft Windows 3.1", colors.white)
+center(math.floor(h / 2) + 2, "Starting Windows...", colors.lightGray)
+
+sleep(3)
+
+-- Temporary demonstration screen
+clear()
+center(math.floor(h / 2) - 1, "Microsoft Windows 3.1", colors.white)
+center(math.floor(h / 2) + 1, "System startup complete.", colors.lime)
+center(math.floor(h / 2) + 3, "Program Manager is coming soon.", colors.lightGray)
+
+screen.setCursorBlink(false)
+term.redirect(native)
